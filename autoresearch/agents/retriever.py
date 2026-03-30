@@ -31,7 +31,7 @@ class RetrieverAgent:
         headers = {
             # Wikimedia may block generic/bot-like traffic. Use a descriptive UA.
             # (For MVP we keep it simple; in production you’d include a real contact.)
-            "User-Agent": "AutoResearchMVP/0.1 (educational; contact: local)",
+            "User-Agent": "AutoResearchAnalyst/0.1 (https://github.com/nivech/AutoResearchAnalyst; contact:nivech@gmail.com)",
             "Accept": "application/json,text/plain,*/*",
         }
 
@@ -76,7 +76,7 @@ class RetrieverAgent:
             "skip_disambig": "1",
         }
         headers = {
-            "User-Agent": "AutoResearchMVP/0.1 (educational; contact: local)",
+            "User-Agent": "AutoResearchAnalyst/0.1 (https://github.com/nivech/AutoResearchAnalyst; contact:nivech@gmail.com)",
             "Accept": "application/json,*/*",
         }
 

@@ -59,8 +59,8 @@ async def wikipedia_search(phrase: str, n: int = 5) -> Tuple[List[Dict[str, str]
         "srprop": "snippet|titlesnippet",
     }
     headers = {
-        # Wikipedia recommends a descriptive UA; some environments behave better with it.
-        "User-Agent": "AutoResearchMVP-SmokeTest/0.1 (contact: local)",
+        # Wikipedia recommends a descriptive UA with contact information.
+        "User-Agent": "AutoResearchAnalyst-SmokeTest/0.1 (https://github.com/nivech/AutoResearchAnalyst; contact:nivech@gmail.com)",
         "Accept": "application/json,text/plain,*/*",
     }
     async with aiohttp.ClientSession(headers=headers) as session:
@@ -89,7 +89,10 @@ async def wikipedia_search(phrase: str, n: int = 5) -> Tuple[List[Dict[str, str]
 async def duckduckgo_instant_answer(phrase: str) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
     url = "https://api.duckduckgo.com/"
     params = {"q": phrase, "format": "json", "no_html": "1", "skip_disambig": "1"}
-    headers = {"User-Agent": "AutoResearchMVP-SmokeTest/0.1", "Accept": "application/json,*/*"}
+    headers = {
+        "User-Agent": "AutoResearchAnalyst-SmokeTest/0.1 (https://github.com/nivech/AutoResearchAnalyst; contact:nivech@gmail.com)",
+        "Accept": "application/json,*/*",
+    }
     async with aiohttp.ClientSession(headers=headers) as session:
         data, debug = await _fetch_json(session, url, params, label="duckduckgo_instant_answer")
         if not data:
