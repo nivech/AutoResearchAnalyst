@@ -4,7 +4,7 @@ import asyncio
 import hashlib
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Tuple
 
 import aiohttp
 
@@ -164,21 +164,37 @@ class RetrieverAgent:
 
     async def run(
         self, sub_question: str, keywords: List[str], scope: str
-    ) -> Tuple[dict, int, int]:
+    ) -> Tuple[dict, int, int, dict]:
         """
-        Returns (retriever_output, llm_prompt_tokens, llm_completion_tokens).
+        Returns (retriever_output, llm_prompt_tokens, llm_completion_tokens, raw_bundle).
         Orchestrator is responsible for schema validation + logging.
         """
         phrase, p_toks, c_toks = await self._generate_search_phrase(
             sub_question=sub_question, keywords=keywords, scope=scope
         )
 
-        wiki_call = self._search_wikipedia(phrase, n=3)
-        ddg_call = self._search_duckduckgo(phrase)
-        wiki_results, ddg_results = await asyncio.gather(wiki_call, ddg_call)
+        resources: List[Tuple[str, Callable[[str], Any]]] = [
+            ("wikipedia", lambda p: self._search_wikipedia(p, n=3)),
+            ("duckduckgo", self._search_duckduckgo),
+        ]
+
+        # Run all resource fetchers concurrently without hard-coding logging logic
+        # to specific sources.
+        tasks = [fetcher(phrase) for _, fetcher in resources]
+        per_source_results = await asyncio.gather(*tasks)
+        raw_by_source: Dict[str, List[Snippet]] = {
+            name: (results or []) for (name, _), results in zip(resources, per_source_results)
+        }
+
+        raw_bundle = {
+            "search_phrase": phrase,
+            "raw_results_pre_dedupe": raw_by_source,
+        }
 
         # Combine and deduplicate by URL hash before scoring.
-        raw = wiki_results + ddg_results
+        raw: List[Snippet] = []
+        for name, results in raw_by_source.items():
+            raw.extend(results)
         deduped: List[Snippet] = []
         seen_hashes: set[str] = set()
         for s in raw:
@@ -223,5 +239,5 @@ class RetrieverAgent:
         ranked.sort(key=lambda t: t[0], reverse=True)
         top_snippets = [s for _, s in ranked[:5]]
 
-        return {"sub_question": sub_question, "snippets": top_snippets}, p_toks, c_toks
+        return {"sub_question": sub_question, "snippets": top_snippets}, p_toks, c_toks, raw_bundle
 

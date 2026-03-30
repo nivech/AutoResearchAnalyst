@@ -106,12 +106,12 @@ class OrchestratorAgent:
                     retriever.run(subq, keywords, planner_scope)
                     for subq in current_sub_questions
                 ]
-                retriever_results: List[Tuple[dict, int, int]] = await asyncio.gather(
+                retriever_results: List[Tuple[dict, int, int, dict]] = await asyncio.gather(
                     *retriever_tasks
                 )
 
                 validated_retriever_outputs: List[RetrieverOutput] = []
-                for subq, (retr_out, rt_p_tok, rt_c_tok) in zip(
+                for subq, (retr_out, rt_p_tok, rt_c_tok, retr_raw_bundle) in zip(
                     current_sub_questions, retriever_results
                 ):
                     validate_schema(retr_out, RetrieverOutput)
@@ -120,7 +120,10 @@ class OrchestratorAgent:
                         log=log,
                         agent_name="Retriever",
                         inp={"sub_question": subq, "keywords": keywords, "scope": planner_scope},
-                        out=retr_out,
+                        out={
+                            "retriever_output": retr_out,
+                            "raw_pre_ranking": retr_raw_bundle,
+                        },
                         input_tokens=rt_p_tok,
                         output_tokens=rt_c_tok,
                         model=non_writer_model,
