@@ -1,0 +1,14 @@
+.env
+autoresearch/.env
+
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+.DS_Store
+
+# Generated run artifacts
+autoresearch/outputs/
+autoresearch/run_trace_nchellam_*.json
+
